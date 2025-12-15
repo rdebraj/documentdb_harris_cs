@@ -11,6 +11,7 @@ use std::{borrow::Cow, collections::HashMap, sync::Arc, time::Duration};
 use tokio::sync::RwLock;
 
 use crate::{
+    changestream::ChangeStreamManager,
     configuration::{DynamicConfiguration, SetupConfiguration},
     context::{CursorStore, CursorStoreEntry, TransactionStore},
     error::{DocumentDBError, Result},
@@ -37,6 +38,7 @@ pub struct ServiceContextInner {
     pub transaction_store: TransactionStore,
     pub query_catalog: QueryCatalog,
     pub tls_provider: TlsProvider,
+    pub changestream_manager: Arc<ChangeStreamManager>,
 }
 
 #[derive(Clone)]
@@ -65,6 +67,7 @@ impl ServiceContext {
             transaction_store: TransactionStore::new(Duration::from_secs(timeout_secs)),
             query_catalog,
             tls_provider,
+            changestream_manager: Arc::new(ChangeStreamManager::new()),
         };
         ServiceContext(Arc::new(inner))
     }
@@ -256,5 +259,13 @@ impl ServiceContext {
 
     pub fn tls_provider(&self) -> &TlsProvider {
         &self.0.tls_provider
+    }
+
+    pub fn connection_pool_manager(&self) -> &PoolManager {
+        &self.0.connection_pool_manager
+    }
+
+    pub fn changestream_manager(&self) -> &Arc<ChangeStreamManager> {
+        &self.0.changestream_manager
     }
 }
